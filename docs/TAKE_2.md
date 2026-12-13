@@ -1,18 +1,18 @@
-# Take 2 — SMC + ICT Sniper Scalping
+# Take 2 | SMC and ICT Sniper Scalping
 
-## สิ่งที่ยืนยันแล้ว
+## Confirmed approach
 
-Owner ใช้ SMC + ICT เทรดสั้นแบบ sniper scalping ใช้ TradingView ดูกราฟและ MT5 สำหรับเทรด และสนใจเก็บตัวอย่างช่วงประกาศข่าวเพื่อทดสอบแยก ข้อมูลนี้กำหนดโจทย์ของระบบ ส่วน timeframe, kill zone, ท่าเข้า, ระยะยืนยัน และเงื่อนไขออกของ Owner จะลง playbook ตามภาพกราฟจริงในรอบถัดไป กฎ sweep → break → FVG ของ Take 1 ยังเป็นตัวอย่างวิจัย
+The owner uses SMC and ICT for short-duration scalps, with TradingView for charting and MetaTrader 5 (MT5) for trading. The research plan tracks trades around scheduled news releases as a separate sample. Annotated charts will inform the timeframes, kill zones, entry patterns, confirmation criteria, and exits. Take 1's sweep, structure break, and fair value gap (FVG) sequence is a provisional research setup.
 
-| รูปอ้างอิง | ใช้ทำอะไร |
+| Reference | Purpose |
 |---|---|
-| 1 และ 2 | ระบุชุด Obsidian Skills ทางการ และแนวทาง Markdown, Canvas, Bases, CLI |
-| 3 | ยืนยันปลายทางรีโปโปรเจกต์แยก |
-| รูปเทรด | รอภาพกราฟจริงเพื่อบันทึก symbol, timeframe, session, setup และจุด invalidation |
+| Images 1 and 2 | Identify the official Obsidian Skills and their support for Markdown, Canvas, Bases, and the CLI |
+| Image 3 | Identify the dedicated trading repository |
+| Annotated trading charts | Pending input for symbol, timeframe, session, setup, and invalidation rules |
 
-## งานที่รันได้
+## Offline replay
 
-ตัวจำลอง Python ใช้ Take 1 เป็นฐานและเพิ่มการอ่าน snapshot ข่าวแบบ as-of เพื่อ tag แต่ละเหตุการณ์ใน journal เก็บ `NO_SNAPSHOT` ไว้แยกจาก `NO_MATCH_IN_SNAPSHOT` เพราะไฟล์เริ่มต้นมีเพียงบางประกาศของ USD
+The Python simulator extends Take 1 with point-in-time news snapshots. It tags each journal event and distinguishes `NO_SNAPSHOT` from `NO_MATCH_IN_SNAPSHOT`. The starter file covers selected USD releases.
 
 ```sh
 python3 news_calendar.py data/us_macro_snapshot_2026-12-13.csv --as-of 2026-12-13T00:30:00Z
@@ -20,39 +20,41 @@ python3 take1_workflow.py --fixture --mode AUTO_DEMO --journal journal.csv \
   --news data/us_macro_snapshot_2026-12-13.csv --news-currency USD
 ```
 
-รายงานตารางข่าวแสดงเวลาไทย ใช้ timezone-aware UTC สำหรับ replay และเก็บสองเวลาแยกกัน คือเวลาที่ประกาศถูกกำหนดไว้กับเวลาที่ snapshot เริ่มใช้ได้ การเลื่อนหรือยกเลิกข่าวเพิ่ม revision ใหม่ด้วย event ID เดิม ณ เวลาที่ทราบ ลิงก์ข้อมูลต้นทางอยู่ใน CSV ช่วงค้นหาเริ่มต้น +/-5 นาทีเป็นป้ายวิเคราะห์และแก้ได้ด้วย `--news-window` ค่า `--news-currency` ใส่ซ้ำได้สำหรับคู่เงินที่รับผลสองฝั่ง ค่า tag อิง timestamp ของแท่งตามข้อมูล replay จึงต้องใช้ tick timestamp สำหรับวิเคราะห์ fill รอบประกาศระดับวินาที
+The calendar displays Bangkok time. Replay uses timezone-aware UTC timestamps and stores the scheduled release time separately from the time each revision became available. Rescheduling or cancellation adds a revision under the same event ID. Source URLs are in the CSV.
 
-| ข่าวที่บรรจุใน snapshot | เวลาไทยตามกำหนด |
+The default analysis window spans five minutes before and after a release. Change it with `--news-window`. Repeat `--news-currency` to represent exposure to both currencies in a pair. Journal tags use replay bar timestamps. Tick timestamps are needed to evaluate fill timing at second-level resolution.
+
+| Event | Scheduled time in Bangkok |
 |---|---|
-| GDP ไตรมาส 3 และ Personal Income and Outlays / PCE | 23 ธ.ค. 2026, 20:30 |
-| Employment Situation / NFP | 8 ม.ค. 2027, 20:30 |
-| CPI | 13 ม.ค. 2027, 20:30 |
-| FOMC | ปฏิทิน Fed ระบุประชุม 26–27 ม.ค. 2027 ให้เพิ่มแถวประกาศเมื่อยืนยันเวลาปล่อย |
+| Q3 GDP and Personal Income and Outlays (PCE) | December 23, 2026, 20:30 |
+| Employment Situation (including nonfarm payrolls) | January 8, 2027, 20:30 |
+| Consumer Price Index (CPI) | January 13, 2027, 20:30 |
+| FOMC meeting | January 26–27, 2027. Add the release to replay once its publication time is confirmed. |
 
-แหล่งข่าว [BEA](https://www.bea.gov/news/schedule) · [BLS Employment Situation](https://www.bls.gov/schedule/news_release/empSit.htm) · [BLS CPI](https://www.bls.gov/schedule/news_release/cpi.htm) · [Federal Reserve](https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm)
+[BEA release schedule](https://www.bea.gov/news/schedule) · [BLS employment schedule](https://www.bls.gov/schedule/news_release/empSit.htm) · [BLS CPI schedule](https://www.bls.gov/schedule/news_release/cpi.htm) · [Federal Reserve meeting calendar](https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm)
 
-## Workflow สำหรับเดโม
+## Proposed demo workflow
 
-1. **TradingView** ใช้ mark โครงสร้างและเก็บตัวอย่างกราฟ ต่อ webhook เป็น ingress สำหรับสัญญาณเมื่อกำหนด payload และสิทธิ์แล้ว ให้ Worker ตรวจรูปแบบ บันทึก idempotency key แล้วตอบกลับเร็ว เนื่องจาก TradingView จำกัดเวลารับคำตอบ 3 วินาที [Webhook docs](https://www.tradingview.com/support/solutions/43000529348-how-to-configure-webhook-alerts/)
-2. **MT5** เก็บข้อมูลราคาของโบรกเกอร์ด้วย symbol mapping ชัดเจน เริ่มด้วย XAUUSD แล้วค่อยเพิ่ม BTC, คู่เงิน USD และ S&P 500 ตามชื่อ instrument ที่โบรกเกอร์ให้จริง Backtest ข่าวใช้ snapshot export เพราะ MT5 Strategy Tester เรียก Calendar API โดยตรงไม่ได้ เวลาต้นทางเป็นเวลา trade server และต้องแปลงโดยใช้ offset ของวันที่นั้น [MQL5](https://www.mql5.com/en/book/advanced/calendar)
-3. **News replay** เก็บ revision, sources และสถานะข้อมูล แยกสถิติช่วงข่าวจากช่วงปกติ ควรแยกตาม release และเวลาเข้า/ออกจากประกาศ คำนวณ fill จาก bid/ask, spread ที่เปลี่ยน, slippage และความล่าช้าเมื่อมีข้อมูล tick ค่า fixed friction ของตัวจำลองยังใช้สำหรับ smoke test
-4. **FTMO profile** พิจารณากติกาตามประเภทบัญชีและ instrument รายข่าว รวมถึง pending order, SL และ TP ที่ถูก fill ในช่วงจำกัด กฎ FTMO ทางการมีข้อยกเว้นตามประเภทและเฟส ยังไม่มีเส้นส่งคำสั่งหรือ rule engine สำหรับบัญชีจริง [FTMO](https://ftmo.com/faq/can-i-trade-news/)
+1. **TradingView.** Mark market structure and collect annotated chart examples. Once the payload contract and access are defined, use webhooks to receive signals. The Worker should validate the payload, record an idempotency key, and acknowledge it within TradingView's three-second timeout. [TradingView webhook documentation](https://www.tradingview.com/support/solutions/43000529348-how-to-configure-webhook-alerts/)
+2. **MT5.** Collect broker price data and map symbols explicitly. Start with XAUUSD, then add BTC, selected USD currency pairs, and the S&P 500 using the broker's instrument names. Export calendar snapshots for backtests because the MT5 Strategy Tester cannot call the Calendar API directly. Convert trade-server timestamps using the offset applicable on the event date. [MQL5 economic calendar](https://www.mql5.com/en/book/advanced/calendar)
+3. **News replay.** Keep source and revision history. Report release-window performance separately and group trades by event and entry or exit time relative to release. Use bid and ask ticks to model variable spreads, slippage, and latency when available. The simulator's fixed friction is for smoke tests.
+4. **FTMO profile.** Check the rules for the account type, phase, event, and affected instrument. Account for pending order, stop-loss, and take-profit fills within restricted windows. The current draft runs offline. Broker execution and a live-account rule engine remain future work. [FTMO news trading rules](https://ftmo.com/faq/can-i-trade-news/)
 
-## แผนคลังข้อมูล
+## Data architecture
 
-| ชั้น | เจ้าของข้อมูลและงาน |
+| Component | Responsibility |
 |---|---|
-| Worker | รับ event และตรวจ schema, dedupe, ลงทะเบียน ingestion run, export เพื่อทบทวน |
-| D1 | ปฏิทินหลาย revision และดัชนีผล replay เก็บ run ID, เวลา UTC, strategy version และ hash ของชุดข้อมูล มี DDL ต้นแบบใน `data/schema.sql` |
-| R2 | ไฟล์ราคาดิบ, calendar snapshots, ภาพกราฟส่วนตัว และผล replay เก็บตาม run ID และ hash อ่านซ้ำจาก manifest ได้ |
-| Notion AC1 | เสนอให้เป็นคลังอ้างอิงและดัชนีลิงก์ แบบอ่านเป็นหลัก |
-| Notion AC2 | เสนอให้เป็นที่ทบทวนผลและบันทึกข้อสรุปของ Owner เชื่อมด้วย ID เดียวกับ D1 |
-| Obsidian | Playbook ของ Owner, ตัวอย่างเข้าและงดเข้า, สมมติฐาน, และบทเรียนหลังเทรด ลิงก์ไปหลักฐานด้วย trade ID, run ID, event ID |
+| Cloudflare Worker | Validate incoming events, deduplicate submissions, register ingestion runs, and export data for review |
+| Cloudflare D1 | Store calendar revisions and replay indexes with run IDs, UTC timestamps, strategy versions, and dataset hashes. Prototype DDL is in `data/schema.sql`. |
+| Cloudflare R2 | Store raw price data, calendar snapshots, private charts, and replay artifacts. Reference each file by run ID and hash in a manifest. |
+| Notion AC1 | Proposed reference library and link index, primarily for reading |
+| Notion AC2 | Proposed review workspace for results and owner decisions linked to D1 IDs |
+| Obsidian | Store setup rules, qualifying and rejected examples, hypotheses, and post-trade lessons. Link evidence by trade, run, and event IDs. |
 
-ให้ D1 เป็นแหล่งผลเชิงตัวเลขและ R2 เป็นแหล่งไฟล์หลักฐาน Notion ใช้เปิดดูและทบทวน Obsidian เก็บเหตุผลว่าเข้าไม้แบบไหนและจะทดสอบอะไรต่อ ให้ทั้งสองฝั่งอ้างอิงข้อมูลต้นทางโดยไม่ซิงก์ทับกันเอง ตัวอย่างในรีโปเป็น public seed ส่วนข้อมูลบัญชีและภาพการเทรดจริงให้อยู่ในคลังส่วนตัว สถานะรอบนี้คือ schema และตัวอย่างที่รันออฟไลน์ การ binding และเขียน Notion สองบัญชีต้องยืนยันปลายทางจริงก่อน
+D1 holds structured results, and R2 holds the evidence files. Notion and Obsidian reference those sources through stable IDs. Keep trading account data and private charts in private storage. This stage includes an offline prototype and schema. Verify the Cloudflare bindings and both Notion destinations before writing live records.
 
-## Obsidian เป็นสมองที่สอง
+## Obsidian playbook
 
-เอา `vault/` ไปเปิดเป็น vault แล้วเริ่มจาก `Home.md` เขียนท่าหนึ่งเป็นหนึ่งโน้ตใน `playbook` ผูกบทเรียนหรือเคสที่สวนสมมติฐานกลับไปท่าเดิมผ่าน wikilink และใช้ `Playbook.base` ดูสถานะท่าว่ากำลังเก็บหลักฐานหรือผ่าน review แล้ว เวลาให้ agent ช่วยอ่าน ให้เปิดเพียงโฟลเดอร์ของ vault ที่ตั้งใจแชร์
+Open `vault/` in Obsidian and start at `Home.md`. Use one note per setup in `playbook/`. Link lessons and counterexamples back to their setups. Use `Playbook.base` to see which setups are collecting evidence and which have been reviewed. Share only the intended vault folder when an agent needs access.
 
-ใช้ [Obsidian Skills ทางการ](https://github.com/obsidianmd/obsidian-skills) เป็นมาตรฐานอ้างอิงสำหรับ Markdown, Bases และ Canvas ส่วน [Obsidian CLI](https://help.obsidian.md/cli) ต้องมี Desktop เปิดอยู่ ส่วน [Headless](https://help.obsidian.md/headless) ใช้ตามบริการ Obsidian ที่ผูกไว้ วิธี Markdown ในรีโปใช้ได้กับเครื่องใดที่อ่านไฟล์ได้ การเปิดปลั๊กอินในแชตและเข้าถึง vault จริงเป็นคนละขั้นตอน เริ่มด้วย template ก่อนเพื่อให้ทบทวนได้จากมือถือโดยไม่ต้องเปิดบริการเพิ่ม
+The [official Obsidian Skills](https://github.com/obsidianmd/obsidian-skills) cover Markdown, Bases, and Canvas. The [Obsidian CLI](https://help.obsidian.md/cli) requires a running desktop app. [Obsidian Headless](https://help.obsidian.md/headless) works with configured Obsidian services. The repository's Markdown templates can be opened directly, including on mobile.

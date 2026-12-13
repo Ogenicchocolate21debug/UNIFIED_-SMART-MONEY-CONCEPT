@@ -13,8 +13,8 @@ status: draft
 ---
 # Trade Review
 
-- Setup [[playbook/Sniper Scalping]]
-- สมมติฐานก่อนเข้าและเงื่อนไข invalidation
-- ข่าวที่เกี่ยวข้องและระยะห่างจากประกาศ
-- จุดวางแผน เทียบกับจุด fill และ spread/slippage
-- ลิงก์หลักฐานส่วนตัวและบทเรียนสำหรับรอบถัดไป
+- Setup: [[playbook/Sniper Scalping]]
+- Pre-entry thesis and invalidation criteria
+- Relevant news and time relative to release
+- Planned entry versus actual fill, including spread and slippage
+- Private evidence links and lessons for the next review

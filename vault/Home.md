@@ -1,5 +1,5 @@
 # Trading Playbook
 
-เริ่มจาก [[playbook/Sniper Scalping]] และ [[Playbook.base|ตารางท่าที่กำลังเก็บหลักฐาน]]
+Start with [[playbook/Sniper Scalping]] and use [[Playbook.base|the playbook table]] to track setups under review.
 
-ใช้ [[templates/Trade Review]] ตอนทบทวนไม้ และบันทึก trade ID, run ID, news event ID ให้ค้นกลับไปหา journal และหลักฐานต้นทางได้
+Use [[templates/Trade Review]] to review a trade. Include the trade ID, replay run ID, and relevant news event IDs so the review can be traced to the journal and source evidence.
