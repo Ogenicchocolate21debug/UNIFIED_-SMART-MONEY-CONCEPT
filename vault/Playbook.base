@@ -1,0 +1,11 @@
+filters:
+  and:
+    - 'file.inFolder("playbook")'
+    - 'type == "setup"'
+views:
+  - type: table
+    name: Playbook
+    order:
+      - file.name
+      - strategy
+      - status
