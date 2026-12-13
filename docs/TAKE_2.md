@@ -2,7 +2,17 @@
 
 ## Confirmed approach
 
-The owner uses SMC and ICT for short-duration scalps, with TradingView for charting and MetaTrader 5 (MT5) for trading. The research plan tracks trades around scheduled news releases as a separate sample. Annotated charts will inform the timeframes, kill zones, entry patterns, confirmation criteria, and exits. Take 1's sweep, structure break, and fair value gap (FVG) sequence is a provisional research setup.
+The owner reads price structure first and uses one setup across instruments, in both directions. The preferred entry is the third step: a liquidity sweep, a first retest that gets rejected, then an entry on the second retest at the marked area.
+
+| Role | Timeframe |
+|---|---|
+| Directional context | D1, H1 and the owner's `h30` label. Confirm whether `h30` means M30 before mapping it. |
+| Primary trades | M15, typically closed within the day or held for several days |
+| Fast scalps | M1, with quick entries and exits |
+
+Track the same setup across instruments and compare the two entry timeframes separately. Keep scheduled news as a separate analysis dimension.
+
+See the [strategy playbook](../vault/playbook/Sniper%20Scalping.md) for the entry sequence and journal fields. Take 1's sweep, structure break, and fair value gap sequence remains the offline baseline.
 
 | Reference | Purpose |
 |---|---|

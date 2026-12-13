@@ -9,10 +9,18 @@ run_id:
 event_ids: []
 symbol:
 timeframe:
+direction_timeframes: []
+liquidity_sweep_at_utc:
+first_retest_at_utc:
+first_rejection_at_utc:
+second_retest_at_utc:
 session:
 entered_at_utc:
 planned_rr:
 realized_r:
+maximum_favorable_excursion_r:
+planned_target_reached:
+exit_reason:
 fill_status:
 status: draft
 ---
@@ -26,3 +34,5 @@ status: draft
 
 - Initial stop, revised stops, and account-level loss boundary, where applicable
 - Campaign legs, fees, and verified exit, or the reason a planned entry was missed
+- Record whether entry preceded the second retest and whether the position stayed open after reaching its intended target.
+- Use the same initial-risk denominator for maximum favorable excursion in R and realized R. Leave those fields blank if initial trade risk is undefined.
