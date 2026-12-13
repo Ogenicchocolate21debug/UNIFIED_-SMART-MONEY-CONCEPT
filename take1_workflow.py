@@ -9,6 +9,8 @@ from decimal import Decimal
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+from news_calendar import Calendar
+
 D = Decimal
 
 
@@ -183,6 +185,10 @@ def main():
     p.add_argument("--mode", choices=("OFF", "SIGNAL", "AUTO_DEMO"), default="OFF")
     p.add_argument("--symbol", default="TEST")
     p.add_argument("--journal", type=Path, required=True)
+    p.add_argument("--news", type=Path, help="As-of calendar CSV for journal analysis")
+    p.add_argument("--news-currency", action="append", default=[],
+                   help="Currency exposure for this symbol, for example USD")
+    p.add_argument("--news-window", type=int, default=5, help="Minutes either side for tagging")
     settings = {"tick": "1", "tick_value": "1", "lot_step": "0.1", "min_lot": "0.1",
                 "max_lot": "1", "fee_per_lot": "0.10", "friction_ticks": "1",
                 "risk_budget": "20", "day_stop": "50"}
@@ -209,13 +215,26 @@ def main():
         p.error("Provide --symbol for CSV replay")
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,39}", args.symbol):
         p.error("Invalid symbol")
+    if not 0 <= args.news_window <= 1440:
+        p.error("--news-window must be between 0 and 1440")
+    currencies = set(args.news_currency)
+    if args.news and (not currencies or any(not re.fullmatch(r"[A-Z]{3}", c) for c in currencies)):
+        p.error("--news requires a valid --news-currency, for example USD")
+    try:
+        calendar = Calendar(args.news) if args.news else None
+    except (OSError, ValueError, KeyError, TypeError, csv.Error) as exc:
+        p.error(f"Cannot read calendar: {exc}")
     fields = ("time", "symbol", "mode", "trade_id", "side", "status", "entry", "stop", "target",
               "lots", "initial_risk", "planned_rr", "price", "net", "realized_r", "reason")
+    if calendar:
+        fields += ("news_context", "news_event_ids")
     with args.journal.open("x", newline="", encoding="utf-8") as file:
         writer = csv.DictWriter(file, fieldnames=fields)
         writer.writeheader()
 
         def emit(bar, status, plan, **details):
+            if calendar:
+                details.update(calendar.tags(bar.at, currencies, args.news_window))
             writer.writerow(dict(time=bar.at.astimezone(timezone.utc).isoformat(),
                                  symbol=args.symbol, mode=args.mode, trade_id=plan.key,
                                  side="BUY" if plan.side == 1 else "SELL", status=status,

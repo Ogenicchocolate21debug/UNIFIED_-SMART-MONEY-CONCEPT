@@ -1,0 +1,5 @@
+event_id,title,scheduled_at,known_at,status,currency,source_url
+bea-gdp-2026q3-third,US GDP Q3 third estimate,2026-12-23T13:30:00Z,2026-12-13T00:30:00Z,scheduled,USD,https://www.bea.gov/news/schedule
+bea-pio-2026-11,US Personal Income and Outlays / PCE,2026-12-23T13:30:00Z,2026-12-13T00:30:00Z,scheduled,USD,https://www.bea.gov/news/schedule
+bls-empsit-2026-12,US Employment Situation / NFP,2027-01-08T13:30:00Z,2026-12-13T00:30:00Z,scheduled,USD,https://www.bls.gov/schedule/news_release/empSit.htm
+bls-cpi-2026-12,US CPI,2027-01-13T13:30:00Z,2026-12-13T00:30:00Z,scheduled,USD,https://www.bls.gov/schedule/news_release/cpi.htm
